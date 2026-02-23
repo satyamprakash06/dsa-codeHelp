@@ -1,0 +1,161 @@
+#include <iostream>
+#include <unordered_map>
+#include <list>
+#include <vector>
+#include <algorithm>
+#include <stack>
+#include <limits.h>
+
+
+using namespace std;
+
+
+class Graph{
+    public:
+       unordered_map<int, list<pair<int,int>>>adjList;
+      
+       void addEdge(int u, int v, int wt, bool direction){
+         if(direction == 1){
+            // directed graph
+            adjList[u].push_back({v,wt});
+         }
+         else{
+            adjList[u].push_back({v,wt});
+            adjList[v].push_back({u,wt});
+         }
+       }
+
+
+       void bellmanFord(int n, char src){
+        // intital state
+         vector<int>dist(n, INT_MAX);
+         dist[src-'A']=0;
+
+        // n-1 times relation
+
+          for(int i=1; i<n; i++){
+            // travese on entire adjList
+            for(auto a:adjList){
+                for(auto b: a.second){
+                    char u = a.first;
+                    char v = b.first;
+                    int wt = b.second;
+                    // relaxtaion step
+                    if(dist[u-'A'] != INT_MAX && dist[u-'A']+wt < dist[v-'A']){
+                        dist[v-'A'] = dist[u-'A']+wt;
+                    }
+                }
+            }
+          }
+        //   yaha tak shortest distance ready hai
+        // check for relataion
+         bool anyUpdation = false;
+            for(auto a:adjList){
+                for(auto b: a.second){
+                    char u = a.first;
+                    char v = b.first;
+                    int wt = b.second;
+                    // relaxtaion step
+                    if(dist[u-'A'] != INT_MAX && dist[u-'A']+wt < dist[v-'A']){
+                        anyUpdation = true;
+                        break;
+                        dist[v-'A'] = dist[u-'A']+wt;
+                    }
+                }
+            }
+            if(anyUpdation){
+                cout<<"Negative cycle present"<<endl;
+            }
+            else{
+                cout<<"NO Negative cycle present"<<endl;
+
+                cout<<" printing Distance array : "<<endl;
+                for(auto i:dist){
+                    cout<<i<<" ";
+                }
+
+            }
+       }
+
+
+       void floyWorshal(int n){
+        //   intitial state
+        vector<vector<int>>dist(n,vector<int>(n, 1e9));
+            // diginal zero 
+            for(int i =0 ; i<n; i++){
+                dist[i][i]=0;
+            }
+
+            // kuch weights graph ke andar bhi given hai,
+            // update dist array accordingly
+            for(auto a:adjList){
+                for(auto b: a.second){
+                    int u = a.first;
+                    int v = b.first;
+                    int wt = b.second;  
+                    dist[u][v]= wt;
+                }
+            }
+            // main logic- helper logic
+            for(int helper = 0; helper <n; helper++){
+                for(int src = 0; src <n; src++){
+                    for(int dest =0; dest<n; dest++){
+                        dist[src][dest] = min(dist[src][dest], dist[src][helper]+ dist[helper][dest]);
+                    }
+                }
+            }
+
+            // printing distance array
+            for(int i =0; i<n; i++){
+                for(int j=0; j<n; j++){
+                    cout<<dist[i][j]<<" ";
+                }
+                cout<<endl;
+            }
+       }
+
+
+
+
+      
+
+
+       void printAdjList(){
+        for(auto i:adjList){
+            cout<<i.first<<" -> ";
+            for(auto j: i.second){
+                cout<<"{"<<j.first<<", "<<j.second<<"} ";
+            }
+            cout<<endl;
+        }
+       }
+};
+int main(){
+     Graph g;
+
+     g.addEdge(0,1,3,1);
+     g.addEdge(0,3,5,1);
+     g.addEdge(3,2,2,1);
+     g.addEdge(2,1,1,1);
+     g.addEdge(1,0,2,1);
+     g.addEdge(1,3,4,1);
+
+     g.floyWorshal(4);
+    
+
+
+    
+    // g.addEdge('A','B', -1, 1);
+    // g.addEdge('A','E', 4, 1);
+    // g.addEdge('B','C', 2, 1);
+    // g.addEdge('B','E', 3, 1);
+    // g.addEdge('B','D', 2, 1);
+    // g.addEdge('C','D', -3, 1);
+    // g.addEdge('D','E', 5, 1);
+    // g.addEdge('D','B', 1, 1);
+    
+    // g.printAdjList();
+    // cout<<endl<<endl;
+    // g.bellmanFord(5,'A');
+    return 0;
+}
